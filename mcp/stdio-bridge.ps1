@@ -29,15 +29,15 @@ function Write-Log {
 function Resolve-Endpoint {
   if ($script:Endpoint) { return $true }
   $primary = Join-Path $env:USERPROFILE 'AppData\LocalLow\JAUUYOO\JAUUYOO\mcp\connection.json'
-  $file = $null
-  if (Test-Path -LiteralPath $primary) { $file = $primary }
-  else {
-    $root = Join-Path $env:USERPROFILE 'AppData\LocalLow'
-    $hit = Get-ChildItem -LiteralPath $root -Recurse -Depth 4 -Filter 'connection.json' -ErrorAction SilentlyContinue |
-      Where-Object { $_.FullName -match '\\mcp\\connection\.json$' } | Select-Object -First 1
-    if ($hit) { $file = $hit.FullName }
+  $cands = @()
+  if (Test-Path -LiteralPath $primary) { $cands += Get-Item -LiteralPath $primary }
+  $root = Join-Path $env:USERPROFILE 'AppData\LocalLow'
+  if (Test-Path -LiteralPath $root) {
+    $cands += Get-ChildItem -LiteralPath $root -Recurse -Depth 4 -Filter 'connection.json' -ErrorAction SilentlyContinue |
+      Where-Object { $_.FullName -match '\\mcp\\connection\.json$' }
   }
-  if (-not $file) { return $false }
+  if (-not $cands -or $cands.Count -eq 0) { return $false }
+  $file = ($cands | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 
   $conn = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
   $server = $null

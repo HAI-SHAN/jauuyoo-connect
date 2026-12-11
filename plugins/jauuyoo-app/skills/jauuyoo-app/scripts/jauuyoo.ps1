@@ -28,14 +28,18 @@ $script:ConnFile = $null
 $script:Conn = $null
 
 function Find-ConnectionFile {
+  # 同一台机器可能同时存在正式包与测试包（LocalLow\JAUUYOO\JAUUYOO 与 JAUUYOO(Test)），
+  # 取最近写入的那份，避免读到已退出实例留下的过期端点。
+  $cands = @()
   $primary = Join-Path $env:USERPROFILE 'AppData\LocalLow\JAUUYOO\JAUUYOO\mcp\connection.json'
-  if (Test-Path -LiteralPath $primary) { return $primary }
+  if (Test-Path -LiteralPath $primary) { $cands += Get-Item -LiteralPath $primary }
   $root = Join-Path $env:USERPROFILE 'AppData\LocalLow'
-  if (-not (Test-Path -LiteralPath $root)) { return $null }
-  $hit = Get-ChildItem -LiteralPath $root -Recurse -Depth 4 -Filter 'connection.json' -ErrorAction SilentlyContinue |
-    Where-Object { $_.FullName -match '\\mcp\\connection\.json$' } | Select-Object -First 1
-  if ($hit) { return $hit.FullName }
-  return $null
+  if (Test-Path -LiteralPath $root) {
+    $cands += Get-ChildItem -LiteralPath $root -Recurse -Depth 4 -Filter 'connection.json' -ErrorAction SilentlyContinue |
+      Where-Object { $_.FullName -match '\\mcp\\connection\.json$' }
+  }
+  if (-not $cands -or $cands.Count -eq 0) { return $null }
+  return ($cands | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 }
 
 function Resolve-Endpoint {

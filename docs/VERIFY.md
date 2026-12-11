@@ -1,33 +1,32 @@
 # 本机验证记录
 
-日期：2026-12-12
-机器：Windows / PowerShell 7.6.4
-App：`Builds\Windows\CheeryooMcpTest.exe`（服务自报 `CheeryooMCP 0.1.0`，**2 个工具**）
+## 2026-12-12 · 新构建（34 工具）
 
-## 已验证
+**产物**：`BuildIL2CppBuild\20261212_013604\TestBuild_JAUUYOO_20261212_013604.exe`（2.3 GB，IL2CPP，ProductName `JAUUYOO(Test)`）
 
-| 项 | 结果 | 说明 |
-|---|---|---|
-| `-Action doctor` | 通过 | 端点 `http://127.0.0.1:18765/mcp`，握手 `2025-06-18`，读到 `connection.json` |
-| `-Action tools` | 通过 | 返回 `get_metric`、`get_server_info` |
-| `-Action info` | 通过 | 返回 server/version/protocolVersion/toolCount |
-| STDIO 桥：握手 | 通过 | `initialize` 原样转发并回传 result |
-| STDIO 桥：通知 | 通过 | `notifications/initialized` 不回包，不污染 stdout |
-| STDIO 桥：工具列表 | 通过 | `tools/list` 结果逐行输出，宿主可直接解析 |
-| App 停止后的 doctor | 通过 | 明确提示"目标计算机积极拒绝"并指向 `-Action doctor` |
-| App 停止后的桥 | 通过 | 返回 `-32000` + 中文可操作提示，不静默挂起 |
-| 技能落盘 | 通过 | `~/.workbuddy/skills/jauuyoo-app`、`~/.trae-cn/skills/jauuyoo-app` |
-| WorkBuddy MCP 条目 | 通过 | `~/.workbuddy/mcp.json` 中 `mcp-for-app` 已置 `disabled:false`（原文件备份为 `mcp.json.bak-jauuyoo`） |
+| 项 | 结果 |
+|---|---|
+| `-Action doctor` | 通过：握手 `2025-06-18`，工具数 **34** |
+| `-Action tools` | 34 个工具全部列出 |
+| 只读验收 `e2e-verify.ps1` | **21 / 21 通过**（exit 0） |
+| 含写验收 `-Mutating` | **26 / 26 通过**（exit 0）：`create_plan` 建、`delete_plan` 缺 confirm 被拦、补 confirm 删除、计划已清理 |
+| STDIO 桥 | 握手、通知、`tools/list` 均正常，stdout 只出 JSON-RPC |
 
-## 未验证（需补）
+**构建本身被标记失败**：`Sentry Native BuildPostProcess failed`，原因是
+`Custom-Package\package-release\Plugins\Windows\Sentry~` 目录不存在（该目录下没有任何文件）。
+玩家产物完整可用，但每次 Windows 构建都会在最后一步报错。
 
-1. **34 工具的真实构建**：本机现有 exe 是 9 月的 MCP 样件，只注册了 2 个工具。工具级断言要在新构建上重跑。
-2. **豆包 GUI**：自定义连接器（STDIO）表单未实填，需确认"运行命令 + 参数"两栏是否接受带空格路径。
-3. **Claude Code**：本机未安装，插件市场一条命令未实跑。
-4. **团结 AI**：`C:\Program Files\Tuanjie\Tuanjie AI` 为空目录，入口位置待确认。
-5. **宿主重启后是否加载**：WorkBuddy / Trae 均为已运行状态，技能与 MCP 需重开会话才生效。
+## 发现并修复
 
-## 结论
+1. **连接文件选错**：测试包的 `connection.json` 落在 `LocalLow\JAUUYOO\JAUUYOO(Test)\mcp\`，
+   正式包在 `JAUUYOO\JAUUYOO\mcp\`。旧脚本固定读正式目录，会拿到已退出实例的过期端点。
+   已改为扫描全部 `*\mcp\connection.json` 取**最近写入**的一份（`jauuyoo.ps1` 与 `stdio-bridge.ps1` 同步修）。
+2. **空数组误判**：`list_train_records` 返回 `records: []` 时，PowerShell `ConvertFrom-Json`
+   把 `[]` 变成 `$null`，验收脚本误报失败。已把断言改为判断字段是否存在。
 
-传输层与脚本层已经可用：端口发现、握手、会话、通知、错误提示全部走通；
-剩下的都是"宿主侧 UI 能不能填进去"的问题，不影响仓库结构。
+## 未验证
+
+- 豆包自定义连接器（STDIO 表单实填）
+- Claude Code 插件市场一条命令
+- 团结 AI（`C:\Program Files\Tuanjie\Tuanjie AI` 为空目录）
+- WorkBuddy / Trae 重启后是否真正加载技能与新 MCP 条目
