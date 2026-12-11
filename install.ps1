@@ -36,6 +36,17 @@ function Write-Step([string]$msg, [string]$color = 'Gray') { Write-Host ("  " + 
 function Write-Head([string]$msg) { Write-Host ""; Write-Host $msg -ForegroundColor Cyan }
 
 # ---------- 端点发现 ----------
+function Test-EndpointAlive([string]$url) {
+    try {
+        $u = [Uri]$url
+        $c = New-Object System.Net.Sockets.TcpClient
+        try {
+            $iar = $c.BeginConnect($u.Host, $u.Port, $null, $null)
+            return ($iar.AsyncWaitHandle.WaitOne(200) -and $c.Connected)
+        } finally { $c.Close() }
+    } catch { return $false }
+}
+
 function Get-AppEndpoint {
     $cands = @()
     $root = Join-Path $env:USERPROFILE 'AppData\LocalLow\JAUUYOO'
@@ -50,7 +61,10 @@ function Get-AppEndpoint {
             if (-not $u -and $j.mcpServers) {
                 $u = ($j.mcpServers.PSObject.Properties | Select-Object -First 1).Value.url
             }
-            if ($u) { return [pscustomobject]@{ Url = $u; Source = $f.FullName } }
+            # connection.json 是退出实例留下的也会存在，必须探活，否则会把死端口写进宿主配置。
+            if ($u -and (Test-EndpointAlive $u)) {
+                return [pscustomobject]@{ Url = $u; Source = $f.FullName }
+            }
         } catch { }
     }
     foreach ($p in 18765..18774) {

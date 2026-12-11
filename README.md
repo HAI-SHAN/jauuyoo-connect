@@ -43,6 +43,15 @@ pwsh -File .\install.ps1
 
 豆包电脑版没有可写的本地配置，脚本会打印要粘贴的 JSON 与三栏填写说明。
 
+## 让 AI 自己接入（一条链接）
+
+不想背命令时，把这个链接和一句话丢给宿主里的 AI 即可：
+
+> 读 https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/START.md ，按里面的步骤把 JAUUYOO 接进来，做完按它要求的格式汇报。
+
+`START.md` 是写给模型看的接入协议：怎么读端点、有 shell 跑哪条命令、没 shell 给什么 JSON、重启谁、验收调哪几个工具、失败怎么报。
+仓库根目录的 `bootstrap.ps1` 只做「下载 + 展开 + 调用 `install.ps1`」，便于审计。
+
 ## 快速自检
 
 ```powershell
