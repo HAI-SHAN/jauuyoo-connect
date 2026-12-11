@@ -27,6 +27,22 @@
 端点默认 `http://127.0.0.1:18765/mcp`，被占用时会漂到 `18766–18774`。
 本仓库所有脚本都**运行时读取** App 写下的 `connection.json`，所以端口变了也不用改配置。
 
+## 一条命令装好（推荐）
+
+```powershell
+pwsh -File .\install.ps1
+```
+
+它会自动识别本机已装的 WorkBuddy / Claude Code / Trae：写入 MCP 配置、落地 skill 副本，端口取自 `connection.json`。
+只动本仓库自己的条目（`jauuyoo-app`），覆盖前备份为 `*.bak-jauuyoo-<时间戳>`。
+
+- 只装某一家：`-Hosts workbuddy`（可逗号分隔多个）
+- 只看会改什么：`-DryRun`
+- 卸载：`-Uninstall`
+- App 没启动时脚本直接退出（退出码 2），不会写半套配置
+
+豆包电脑版没有可写的本地配置，脚本会打印要粘贴的 JSON 与三栏填写说明。
+
 ## 快速自检
 
 ```powershell

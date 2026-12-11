@@ -53,7 +53,19 @@
 
 ## Resources 与 Prompts
 
-- Resources：`jauuyoo://connection`、`jauuyoo://train/recent`、`jauuyoo://plan/list`
-- Prompts：`weekly_review`（`days`）、`analyze_last_workout`、`plan_next_workout`
+数据资源（JSON）：
 
-> 宿主支持 Prompts 时优先用，里面已经把"串哪些工具、按什么口径解读"固化好了。
+- `jauuyoo://connection`、`jauuyoo://train/recent`、`jauuyoo://plan/list`
+
+提示词镜像（`text/markdown`，给只有 resources 能力、不实现 prompts 的宿主）：
+
+- `jauuyoo://prompt/weekly_review`（等价 `weekly_review`，`days` 固定 7）
+- `jauuyoo://prompt/analyze_last_workout`
+- `jauuyoo://prompt/plan_next_workout`
+
+Prompts（宿主支持 prompts 时优先用）：
+
+- `weekly_review`（`days`）、`analyze_last_workout`、`plan_next_workout`
+
+> 提示词正文只有一个来源（App 内 `BuildPromptText`），prompts/get 与 `jauuyoo://prompt/*` 不会文案漂移。
+> 宿主既没有 prompts 也没有 resources 时，退回 `skills/jauuyoo-app` 里的场景说明，仍能串对工具。
