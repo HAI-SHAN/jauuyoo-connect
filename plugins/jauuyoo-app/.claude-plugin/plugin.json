@@ -1,0 +1,12 @@
+{
+  "name": "jauuyoo-app",
+  "version": "0.1.0",
+  "description": "读取本机 JAUUYOO 训练数据、排训练计划、控制训练。",
+  "author": {
+    "name": "JAUUYOO",
+    "url": "https://jauuyoo.com"
+  },
+  "homepage": "https://jauuyoo.com",
+  "license": "MIT",
+  "keywords": ["fitness", "training", "mcp", "local"]
+}

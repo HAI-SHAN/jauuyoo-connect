@@ -1,0 +1,7 @@
+{
+  "name": "jauuyoo-app",
+  "version": "0.1.0",
+  "description": "读取本机 JAUUYOO 训练数据、排训练计划、控制训练。",
+  "author": "JAUUYOO",
+  "homepage": "https://jauuyoo.com"
+}

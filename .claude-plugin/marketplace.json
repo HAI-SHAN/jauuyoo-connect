@@ -1,0 +1,22 @@
+{
+  "name": "jauuyoo",
+  "owner": {
+    "name": "JAUUYOO",
+    "url": "https://jauuyoo.com"
+  },
+  "metadata": {
+    "description": "JAUUYOO 训练 App 的本机 MCP 接入：读训练数据、排计划、控训练",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "jauuyoo-app",
+      "source": "./plugins/jauuyoo-app",
+      "description": "读取本机 JAUUYOO 训练记录、周汇总、PB、计划，并可新建计划与课程、控制一场训练。要求 JAUUYOO 桌面版正在运行。",
+      "version": "0.1.0",
+      "author": {
+        "name": "JAUUYOO"
+      }
+    }
+  ]
+}
