@@ -160,6 +160,18 @@ function Remove-Skill([string]$destRoot) {
 }
 
 # ---------- 各宿主 ----------
+function Find-EquivalentServer([string]$path, [string]$url) {
+    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    try {
+        $root = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+        if (-not $root.mcpServers) { return $null }
+        foreach ($p in $root.mcpServers.PSObject.Properties) {
+            if ($p.Value -and $p.Value.url -eq $url) { return $p.Name }
+        }
+    } catch { }
+    return $null
+}
+
 function Install-WorkBuddy([string]$url) {
     Write-Head "WorkBuddy"
     $base = Join-Path $env:USERPROFILE '.workbuddy'
@@ -168,8 +180,14 @@ function Install-WorkBuddy([string]$url) {
         Remove-Skill (Join-Path $base 'skills')
         return
     }
-    $r = Set-McpServer (Join-Path $base 'mcp.json') $url
-    Write-Step ("mcp.json [" + $script:ServerName + "] " + $r) 'Green'
+    $cfg = Join-Path $base 'mcp.json'
+    $eq = Find-EquivalentServer $cfg $url
+    if ($eq -and $eq -ne $script:ServerName) {
+        Write-Step ("已存在指向同一端点的配置 [" + $eq + "]，跳过写入，避免重复注册") 'Yellow'
+    } else {
+        $r = Set-McpServer $cfg $url
+        Write-Step ("mcp.json [" + $script:ServerName + "] " + $r) 'Green'
+    }
     Install-Skill (Join-Path $base 'skills')
     Write-Step "提示：WorkBuddy 需完全退出再打开，才会重新拉取工具清单。" 'Yellow'
 }
