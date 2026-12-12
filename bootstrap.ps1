@@ -8,8 +8,8 @@
     # 国内更快：
     irm https://cdn.jsdelivr.net/gh/HAI-SHAN/jauuyoo-connect@main/bootstrap.ps1 | iex
 
-  带参数（不能直接给 iex 传参，改用 -Args）：
-    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/bootstrap.ps1))) -Args '-DryRun'
+  带参数（不能直接给 iex 传参，改用 -InstallerArgs）：
+    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/bootstrap.ps1))) -InstallerArgs '-DryRun'
 
   设计：只做"下载 + 展开 + 调用 install.ps1"，不含任何配置逻辑，便于审计。
 #>
@@ -17,7 +17,7 @@
 param(
     [string]$Ref = 'main',
     [string]$Dest = (Join-Path $env:TEMP 'jauuyoo-connect'),
-    [string]$Args = ''
+    [string]$InstallerArgs = '' 
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,8 +59,8 @@ $installer = Join-Path $root.FullName 'install.ps1'
 if (-not (Test-Path -LiteralPath $installer)) { Write-Host "压缩包里没有 install.ps1" -ForegroundColor Red; exit 1 }
 
 Write-Host ("仓库已展开: " + $root.FullName) -ForegroundColor Green
-if ($Args) {
-    $argv = @($Args -split '\s+' | Where-Object { $_ })
+if ($InstallerArgs) {
+    $argv = @($InstallerArgs -split '\s+' | Where-Object { $_ })
     & $installer @argv
 } else {
     & $installer
