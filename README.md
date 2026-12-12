@@ -41,7 +41,7 @@ pwsh -File .\install.ps1
 - 卸载：`-Uninstall`
 - App 没启动时脚本直接退出（退出码 2），不会写半套配置
 
-豆包电脑版没有可写的本地配置，脚本会打印要粘贴的 JSON 与三栏填写说明。
+豆包电脑版没有可写的本地配置，需要在「自定义连接器」里手动填三栏；图文步骤见 [docs/hosts/doubao.md](docs/hosts/doubao.md)。
 
 ## 让 AI 自己接入（一条链接）
 
