@@ -15,13 +15,13 @@
 Windows（PowerShell）：
 
 ```powershell
-irm https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/bootstrap.ps1 | iex
+irm https://cdn.jsdelivr.net/gh/HAI-SHAN/jauuyoo-connect@main/bootstrap.ps1 | iex
 ```
 
-国内网络更快：
+备用源（GitHub raw，国内可能慢）：
 
 ```powershell
-irm https://cdn.jsdelivr.net/gh/HAI-SHAN/jauuyoo-connect@main/bootstrap.ps1 | iex
+irm https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/bootstrap.ps1 | iex
 ```
 
 它会下载仓库、运行 `install.ps1`：自动识别本机已装的 WorkBuddy / Claude Code / Trae，写入 MCP 配置并落地 skill，端口取自 `connection.json`，覆盖前备份。
@@ -29,7 +29,7 @@ irm https://cdn.jsdelivr.net/gh/HAI-SHAN/jauuyoo-connect@main/bootstrap.ps1 | ie
 只想看会改什么，加参数（不能直接给 `iex` 传参，用 `-Args`）：
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/bootstrap.ps1))) -Args '-DryRun'
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/bootstrap.ps1))) -InstallerArgs '-DryRun'
 ```
 
 macOS / Linux 目前没有安装器：走第 2 节手工配置，端点同样从 `connection.json` 读。
@@ -85,7 +85,7 @@ WorkBuddy、豆包、Trae 只在启动时拉取工具清单。配置写完后必
 
 | 用途 | 地址 |
 |---|---|
-| 本页 | `https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/START.md` |
-| 一条命令引导 | `https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/bootstrap.ps1` |
+| 本页 | `https://cdn.jsdelivr.net/gh/HAI-SHAN/jauuyoo-connect@main/START.md`（备用 raw 同路径） |
+| 一条命令引导 | `https://cdn.jsdelivr.net/gh/HAI-SHAN/jauuyoo-connect@main/bootstrap.ps1` |
 | 安装器 | `https://raw.githubusercontent.com/HAI-SHAN/jauuyoo-connect/main/install.ps1` |
 | 仓库 | `https://github.com/HAI-SHAN/jauuyoo-connect` |
