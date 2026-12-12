@@ -30,3 +30,24 @@
 - Claude Code 插件市场一条命令
 - 团结 AI（`C:\Program Files\Tuanjie\Tuanjie AI` 为空目录）
 - WorkBuddy / Trae 重启后是否真正加载技能与新 MCP 条目
+
+---
+
+## 2026-12-12 04:32 · 构建 `20261212_041532`（提示词镜像 + 自清理修复）
+
+| 项 | 结果 |
+|---|---|
+| 构建 | `Build Finished, Result: Success`，0 个 `error CS`，产物 `TestBuild_JAUUYOO_20261212_041532.exe` + `GameAssembly.dll` 86 MB |
+| 只读 e2e | **23/23 PASS**（exit 0） |
+| 写链路 e2e | **29/29 PASS**（exit 0，`-Mutating`） |
+| 资源 | `resources/list` = 6；新增 `jauuyoo://prompt/weekly_review｜analyze_last_workout｜plan_next_workout`（`text/markdown`），`weekly_review` 读取 118 字 |
+| 自清理 | `历史 E2E 残留已清空 清理 0 条，剩余 0 条`；create → list → 缺 confirm 拦截 → confirm 删除 → 列表已清理 |
+| 安装器 | `install.ps1` 识别已有等价条目 `mcp-for-app`，跳过写入，未新增备份文件；`connection.json` 增加 TCP 探活 |
+| 一条链接 | `bootstrap.ps1` 经 jsDelivr 实测跑通（下载 → 展开 → install → skill 落地）；GitHub raw 因 CDN 缓存约 5 分钟后生效 |
+| WorkBuddy 加载 | 重启后 `mcp-tool-list.json` 出现 34 工具条目（`get_server_info`/`list_plans`/`get_weekly_summary`/`delete_plan` 均在），证明配置已生效 |
+
+修复说明：
+
+1. **`__E2E_GATE__` 残留根因**：旧脚本把 `create_plan('__E2E_GATE__')` 当只读闸门探针，写权限开着时会真的建计划且无收尾。
+   现改为 `delete_plan(id='__e2e_probe__', confirm=true)`（两种权限都不落数据），写链路加 `try/finally`，开头清扫 `__E2E_*`。
+2. **`bootstrap.ps1` 参数名坑**：`-Args` 撞 PowerShell 保留变量（`iex` 场景直接抛 "Cannot overwrite variable Args"），改名 `-InstallerArgs`。
